@@ -1,6 +1,17 @@
 // Lets the game load with no network after the first visit. Online, the newest files always win.
 const CACHE = 'tank-game';
-self.addEventListener('install', () => self.skipWaiting());
+
+// On install, save the page and the files it names (their names change with every build).
+self.addEventListener('install', (e) => {
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    const html = await (await fetch('./', { cache: 'reload' })).text();
+    const named = [...html.matchAll(/(?:src|href)="(\.\/assets\/[^"]+)"/g)].map((m) => m[1]);
+    const urls = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', ...named];
+    await Promise.all(urls.map((u) => cache.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+    await self.skipWaiting();
+  })());
+});
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
