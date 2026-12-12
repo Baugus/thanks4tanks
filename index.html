@@ -68,17 +68,18 @@
     #editor .warn { color: #a33; }
     #touch { position: fixed; inset: 0; pointer-events: none; }
     #touch[hidden] { display: none; }
-    #touch button { position: absolute; pointer-events: auto; font: inherit; font-size: 15px; padding: 12px 18px; touch-action: none;
-      background: rgba(250, 248, 242, 0.82); border: 1.5px solid #2b2a27; color: #2b2a27; }
-    #touch-pause { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
-    #touch-mine { bottom: max(14px, env(safe-area-inset-bottom)); right: max(14px, env(safe-area-inset-right)); padding: 20px 26px; }
+    #touch button { position: absolute; pointer-events: auto; font: inherit; font-size: calc(var(--bar, 40px) * 0.4); touch-action: none;
+      top: var(--top, 4px); height: var(--bar, 40px); min-width: var(--bar, 40px); padding: 0 14px;
+      background: rgba(250, 248, 242, 0.9); border: 1.5px solid #2b2a27; color: #2b2a27; }
+    #touch-pause { right: var(--right, 8px); padding: 0; }
+    #touch-mine { right: calc(var(--right, 8px) + var(--bar, 40px) + 8px); }
     #ui kbd { border: 1px solid #8a857a; border-radius: 3px; padding: 0 4px; font-size: 13px; }
   </style>
-  <script type="module" crossorigin src="./assets/index-BQk0FKC-.js"></script>
+  <script type="module" crossorigin src="./assets/index-HpD6AN8L.js"></script>
 </head>
 <body>
   <canvas id="game"></canvas>
   <div id="ui"></div>
-  <div id="touch" hidden><button id="touch-pause" aria-label="Pause">&#10074;&#10074;</button><button id="touch-mine">Mine</button></div>
+  <div id="touch" hidden><button id="touch-pause" aria-label="Pause">&#10074;&#10074;</button><button id="touch-mine">Mine</button></div>
 </body>
 </html>
