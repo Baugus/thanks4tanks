@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Tank Game" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#e9e4d8" />
+  <title>Tank Game</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #e9e4d8; overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+    body { font-family: "Segoe UI", system-ui, sans-serif; color: #2b2a27; user-select: none; }
+    canvas#game { display: block; width: 100%; height: 100%; touch-action: none; }
+    #ui { position: fixed; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+    #ui > .panel { pointer-events: auto; background: rgba(250, 248, 242, 0.96); border: 1.5px solid #2b2a27;
+      padding: 28px 40px; min-width: 340px; max-height: 94vh; box-sizing: border-box; overflow-y: auto; text-align: center; box-shadow: 4px 4px 0 rgba(43,42,39,0.15); }
+    #ui h1 { font-weight: 300; letter-spacing: 0.12em; margin: 0 0 6px; font-size: 40px; }
+    #ui h2 { font-weight: 400; letter-spacing: 0.06em; margin: 0 0 12px; font-size: 26px; }
+    #ui p { margin: 6px 0; }
+    #ui .sub { color: #6b675e; font-size: 14px; }
+    #ui button { font: inherit; font-size: 16px; display: block; width: 100%; margin: 8px 0; padding: 8px 14px;
+      background: #faf8f2; border: 1.5px solid #2b2a27; cursor: pointer; }
+    #ui button:hover { background: #2b2a27; color: #faf8f2; }
+    #ui button:disabled { opacity: 0.35; cursor: default; background: #faf8f2; color: #2b2a27; }
+    #ui table { margin: 10px auto; border-collapse: collapse; font-size: 15px; }
+    #ui td { padding: 2px 10px; text-align: left; }
+    #ui td.n { text-align: right; font-variant-numeric: tabular-nums; }
+    #ui .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 10px 0; }
+    #ui .grid button { margin: 0; padding: 4px 0; font-size: 13px; }
+    #ui .banner { pointer-events: none; background: none; border: none; box-shadow: none; }
+    #ui .speed { font-size: 14px; display: flex; gap: 10px; align-items: center; justify-content: center; }
+    /* Slider drawn like the rest of the plan: an ink line and a square paper handle. */
+    #ui input[type=range] { appearance: none; -webkit-appearance: none; width: 140px; height: 20px; margin: 0; background: transparent; cursor: pointer; }
+    #ui input[type=range]::-webkit-slider-runnable-track { height: 1.5px; background: #2b2a27; }
+    #ui input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 18px; margin-top: -8px;
+      background: #faf8f2; border: 1.5px solid #2b2a27; border-radius: 0; box-shadow: 2px 2px 0 rgba(43,42,39,0.15); }
+    #ui input[type=range]:hover::-webkit-slider-thumb, #ui input[type=range]:active::-webkit-slider-thumb { background: #2b2a27; }
+    #ui input[type=range]::-moz-range-track { height: 1.5px; background: #2b2a27; }
+    #ui input[type=range]::-moz-range-thumb { width: 8px; height: 15px; background: #faf8f2; border: 1.5px solid #2b2a27; border-radius: 0; }
+    #ui input[type=range]:hover::-moz-range-thumb { background: #2b2a27; }
+    #ui .speed span { width: 3.5em; text-align: left; font-variant-numeric: tabular-nums; }
+    #ui .random { display: flex; gap: 8px; align-items: center; justify-content: center; }
+    #ui .random input { font: inherit; width: 4.5em; background: #faf8f2; border: 1.5px solid #2b2a27; border-radius: 0; padding: 3px 6px; }
+    #ui .random button { width: auto; margin: 0; }
+    #ui .grid.maps { grid-template-columns: repeat(3, 1fr); max-height: 22vh; overflow-y: auto; }
+    #editor { position: fixed; left: 0; top: 0; bottom: 0; width: 264px; box-sizing: border-box; padding: 10px 12px; overflow-y: auto;
+      background: #faf8f2; border-right: 1.5px solid #2b2a27; font-size: 13px; }
+    #editor[hidden] { display: none; }
+    #editor h2 { font-weight: 400; font-size: 19px; margin: 0 0 8px; }
+    #editor p { margin: 6px 0; }
+    #editor select, #editor input { font: inherit; }
+    #editor > select, #editor > input { width: 100%; box-sizing: border-box; margin-bottom: 4px; }
+    #editor input[type=number] { width: 4em; }
+    #editor button { font: inherit; background: #fff; border: 1px solid #2b2a27; padding: 3px 6px; cursor: pointer; }
+    #editor button.on { background: #2b2a27; color: #faf8f2; }
+    #editor button:disabled { opacity: 0.35; cursor: default; }
+    #editor > button { width: 100%; margin-top: 4px; }
+    #editor .row { display: grid; gap: 4px; margin: 6px 0; }
+    #editor .two { grid-template-columns: 1fr 1fr; }
+    #editor p button { min-width: 1.9em; }
+    #editor .three { grid-template-columns: 1fr 1fr 1fr; }
+    #editor i { display: inline-block; width: 9px; height: 9px; border: 1px solid #8a857a; margin-right: 4px; }
+    #editor .label, #editor .hint { color: #6b675e; }
+    #editor .warn { color: #a33; }
+    #touch { position: fixed; inset: 0; pointer-events: none; }
+    #touch[hidden] { display: none; }
+    #touch button { position: absolute; pointer-events: auto; font: inherit; font-size: 15px; padding: 12px 18px; touch-action: none;
+      background: rgba(250, 248, 242, 0.82); border: 1.5px solid #2b2a27; color: #2b2a27; }
+    #touch-pause { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+    #touch-mine { bottom: max(14px, env(safe-area-inset-bottom)); right: max(14px, env(safe-area-inset-right)); padding: 20px 26px; }
+    #ui kbd { border: 1px solid #8a857a; border-radius: 3px; padding: 0 4px; font-size: 13px; }
+  </style>
+  <script type="module" crossorigin src="./assets/index-BQk0FKC-.js"></script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="ui"></div>
+  <div id="touch" hidden><button id="touch-pause" aria-label="Pause">&#10074;&#10074;</button><button id="touch-mine">Mine</button></div>
+</body>
+</html>
